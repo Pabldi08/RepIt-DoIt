@@ -13,7 +13,7 @@ class CatalogueRepositoryImpl(
 ) : CatalogueRepository {
     override suspend fun getExercises(): List<Exercise> = withContext(dispatcher) {
         db.exerciseQueries.selectAllExercises().executeAsList().map { exercise ->
-            Exercise(exercise.id, exercise.name, exercise.description)
+            Exercise(exercise.id, exercise.name, exercise.description, image = exercise.image_url)
         }
     }
 
@@ -23,7 +23,7 @@ class CatalogueRepositoryImpl(
                 .selectExercisesByEquipment(machineId)
                 .executeAsList()
                 .map { exercise ->
-                    Exercise(exercise.id, exercise.name, exercise.description)
+                    Exercise(exercise.id, exercise.name, exercise.description, image = exercise.image_url)
                 }
         }
 }

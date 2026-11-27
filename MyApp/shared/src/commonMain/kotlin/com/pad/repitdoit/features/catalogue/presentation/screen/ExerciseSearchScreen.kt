@@ -1,14 +1,19 @@
 package com.pad.repitdoit.features.catalogue.presentation.screen
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.pad.repitdoit.core.utility.loadImage
 import com.pad.repitdoit.features.catalogue.presentation.CatalogueAction
 import com.pad.repitdoit.features.catalogue.presentation.CatalogueState
+import org.jetbrains.compose.resources.painterResource
 
 // Permite buscar ejercicios dentro del catálogo.
 @Composable
@@ -69,7 +74,19 @@ internal fun CatalogueSearchContent(
                     }
                 )
             ) {
-                Text(exercise.name, modifier = Modifier.padding(16.dp))
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(loadImage(exercise.image)),
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                    Text(exercise.name)
+                }
             }
         }
     }

@@ -83,7 +83,7 @@ private fun ProgressCharacter(progress: LevelProgress, username: String?) {
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(loadImage("placeholder")),
+                    painter = painterResource(loadImage("iconProfile")),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize().padding(8.dp),
                     contentScale = ContentScale.Fit
