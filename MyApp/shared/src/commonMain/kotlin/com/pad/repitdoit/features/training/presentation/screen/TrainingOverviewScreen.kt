@@ -1,15 +1,20 @@
 package com.pad.repitdoit.features.training.presentation.screen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pad.repitdoit.core.ui.common.Header
 import com.pad.repitdoit.features.training.presentation.components.TrainingDialog
 import com.pad.repitdoit.features.training.presentation.components.TrainingCard
@@ -168,11 +173,16 @@ internal fun TrainingOverviewScreen(
                     text = "Entrenamientos",
                     style = MaterialTheme.typography.titleLarge
                 )
-                TextButton(
-                    onClick = { onShowDialog(TrainingDialog.CreateWorkout) }
+                OutlinedButton(
+                    onClick = { onShowDialog(TrainingDialog.CreateWorkout) },
+                    border = BorderStroke(width = 2.dp, color = Color(0xFF32C96B)), // Grosor y color del borde
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xFF32C96B)
+                    )
                 ) {
                     Text(
-                        text = "+ Crear"
+                        text = "Crear",
+                        fontSize = 18.sp
                     )
                 }
             }
