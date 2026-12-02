@@ -181,7 +181,7 @@ internal fun TrainingOverviewScreen(
                     )
                 ) {
                     Text(
-                        text = "Crear",
+                        text = "Crear +",
                         fontSize = 18.sp
                     )
                 }

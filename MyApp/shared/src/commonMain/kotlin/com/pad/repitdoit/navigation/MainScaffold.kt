@@ -189,11 +189,11 @@ fun NavigationSuiteScope.AppNavigationItems(
         icon = {
             Icon (
                 painter = painterResource(loadImage("iconDumbbell")),
-                contentDescription = "Training",
+                contentDescription = "Entrenar",
                 modifier = Modifier.size(24.dp)
             )
         },
-        label = { Text ("Training") }
+        label = { Text ("Entrenar") }
     )
     if (showScanOptions) {
         item(
@@ -233,11 +233,11 @@ fun NavigationSuiteScope.AppNavigationItems(
         icon = {
             Icon (
                 painter = painterResource(loadImage("iconAchievement")),
-                contentDescription = "Game",
+                contentDescription = "Progreso",
                 modifier = Modifier.size(24.dp)
             )
         },
-        label = { Text ("Game") }
+        label = { Text ("Progreso") }
     )
     item (
         selected = currentDestination?.hasRoute<Route.Profile>() == true,
@@ -245,11 +245,11 @@ fun NavigationSuiteScope.AppNavigationItems(
         icon = {
             Icon (
                 painter = painterResource(loadImage("iconProfile")),
-                contentDescription = "Profile",
+                contentDescription = "Perfil",
                 modifier = Modifier.size(24.dp)
             )
         },
-        label = { Text ("Profile") }
+        label = { Text ("Perfil") }
     )
 }
 
