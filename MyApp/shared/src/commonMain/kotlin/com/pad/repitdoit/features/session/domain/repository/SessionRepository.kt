@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 // Define las operaciones para consultar o gestionar las operaciones de autenticación y sesión.
 interface SessionRepository {
+    // Emite la sesión activa o null cuando no hay ningún usuario autenticado.
     val activeSession: StateFlow<Session?>
 
     suspend fun createUser(

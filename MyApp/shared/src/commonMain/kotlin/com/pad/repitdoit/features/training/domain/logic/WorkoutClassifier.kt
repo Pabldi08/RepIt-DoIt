@@ -13,6 +13,7 @@ object WorkoutClassifier {
     private const val EPSILON = 1e-9
 
     fun classify(exercises: List<WorkoutExercise>): WorkoutCategory {
+        // Usa la categoría por defecto si menos del 60 % de los ejercicios tienen grupos musculares conocidos.
         val known = exercises.filter { it.muscleGroups.isNotEmpty() }
         if (known.isEmpty() || known.size.toDouble() / exercises.size < MIN_KNOWN) {
             return WorkoutCategory.DEFAULT

@@ -27,7 +27,7 @@ data class Achievement(
     val achievementGoal: Double? get() = conditions.singleOrNull()
         ?.takeIf { it.progress != null }?.targetValue
 
-    // Condition satisfaction does not replace the persistent UserAchievement award.
+    // Indica si se cumplen las condiciones. El logro pasa a ACHIEVED cuando se registra su concesión.
     val conditionsSatisfied: Boolean? get() {
         if (conditions.isEmpty()) return null
         val results = conditions.map { it.isSatisfied }

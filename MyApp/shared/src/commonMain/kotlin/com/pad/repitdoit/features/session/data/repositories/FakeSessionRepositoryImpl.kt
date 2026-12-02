@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// Ofrece una implementación de prueba para trabajar con las operaciones de autenticación y sesión.
+// Simula el registro y la autenticación con cuentas y sesiones en memoria.
 class FakeSessionRepositoryImpl : SessionRepository {
 
     private val users = mutableMapOf<String, UserCredentials>()

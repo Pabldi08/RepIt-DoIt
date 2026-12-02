@@ -245,7 +245,7 @@ class WorkoutRepositoryImpl(
         }
     }
 
-    // Ajusta la programación al mover un entrenamiento entre días.
+    // Coloca la asignación al final del día de destino si cambia de día.
     override suspend fun moveWorkoutToPlanDay(
         planId: String,
         scheduleId: String,
@@ -393,10 +393,12 @@ class WorkoutRepositoryImpl(
     ) = withContext(dispatcher) {
         db.transaction {
             val userId = requireUserId()
+            // Si ya se registró esta sesión, evita duplicar el historial y conceder XP otra vez.
             if (db.workoutSessionQueries.selectWorkoutSessionById(sessionId, userId)
                     .executeAsOneOrNull() != null
             ) return@transaction
 
+            // Guarda copias del nombre de la rutina y de sus ejercicios para conservarlos en el historial.
             val savedWorkout = db.workoutQueries.selectWorkoutById(workout.id, userId).executeAsOne()
             db.workoutSessionQueries.insertWorkoutSession(
                 id = sessionId, user_id = userId, workout_id = workout.id,
@@ -466,6 +468,7 @@ class WorkoutRepositoryImpl(
         Unit
     }
 
+    // Archiva la rutina para ocultarla del listado y del calendario del plan, conservando su historial.
     override suspend fun removeWorkout(
         workoutId: String
     ) = withContext(dispatcher) {

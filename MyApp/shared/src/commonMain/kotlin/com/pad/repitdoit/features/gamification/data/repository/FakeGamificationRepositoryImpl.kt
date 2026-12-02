@@ -5,7 +5,7 @@ import com.pad.repitdoit.features.gamification.domain.repository.GamificationRep
 
 import com.pad.repitdoit.features.gamification.domain.model.Reward
 
-// Ofrece una implementación de prueba para trabajar con la experiencia, los logros y las recompensas.
+// Usa los XP que recibe en el constructor y devuelve listas vacías de logros y recompensas.
 class FakeGamificationRepositoryImpl(
     private val totalXp: () -> Long = { 0L }
 ) : GamificationRepository {

@@ -8,6 +8,7 @@ data class Workout(
     val name: String,
     val workoutExercises: List<WorkoutExercise> = emptyList()
 ) {
+    // Completar la rutina concede 5 XP por cada entrada de ejercicio.
     val completionXp: Long
         get() = workoutExercises.size * 5L
 
