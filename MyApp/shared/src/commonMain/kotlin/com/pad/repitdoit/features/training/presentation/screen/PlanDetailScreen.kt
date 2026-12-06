@@ -35,7 +35,7 @@ fun PlanDetailScreen(
         contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { ReturnButton(onBack) }
+        item { ReturnButton(onBack = onBack) }
         item { Text(plan.name, style = MaterialTheme.typography.headlineMedium) }
         item {
             Text(dayNames[weekday - 1], style = MaterialTheme.typography.headlineSmall)

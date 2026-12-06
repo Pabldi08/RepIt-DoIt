@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
+import com.pad.repitdoit.core.ui.common.DefaultRepItButton
 import com.pad.repitdoit.core.ui.common.Header
 import com.pad.repitdoit.features.training.presentation.components.TrainingDialog
 import com.pad.repitdoit.features.training.presentation.components.TrainingCard
@@ -180,18 +181,12 @@ internal fun TrainingOverviewScreen(
                     text = "Entrenamientos",
                     style = MaterialTheme.typography.titleLarge
                 )
-                OutlinedButton(
-                    onClick = { onShowDialog(TrainingDialog.CreateWorkout) },
-                    border = BorderStroke(width = 2.dp, color = Color(0xFF32C96B)), // Grosor y color del borde
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFF32C96B)
-                    )
-                ) {
-                    Text(
-                        text = "Crear +",
-                        fontSize = 18.sp
-                    )
-                }
+                DefaultRepItButton(
+                    text = "Crear +",
+                    onClick = {
+                        onShowDialog(TrainingDialog.CreateWorkout)
+                    }
+                )
             }
         }
 

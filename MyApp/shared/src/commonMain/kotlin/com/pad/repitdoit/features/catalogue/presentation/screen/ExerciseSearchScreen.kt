@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.core.utility.loadImage
 import com.pad.repitdoit.features.catalogue.presentation.CatalogueAction
 import com.pad.repitdoit.features.catalogue.presentation.CatalogueState
@@ -48,7 +49,7 @@ internal fun CatalogueSearchContent(
         contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { TextButton(onClick = onBack) { Text("Volver") } }
+        item { ReturnButton(onBack = onBack) }
         item { Text(title, style = MaterialTheme.typography.headlineMedium) }
         item {
             OutlinedTextField(

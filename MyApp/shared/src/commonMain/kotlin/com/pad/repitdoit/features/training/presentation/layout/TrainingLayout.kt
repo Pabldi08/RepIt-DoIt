@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.OnBackHandler
+import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.core.ui.common.textPopup
 import com.pad.repitdoit.features.training.presentation.action.TrainingAction
 import com.pad.repitdoit.features.training.presentation.components.TrainingDialog
@@ -440,6 +441,6 @@ private fun TrainingDetailPlaceholder() {
 private fun TrainingUnavailableScreen(onBack: () -> Unit) {
     Column {
         Text("Contenido no disponible")
-        TextButton(onClick = onBack) { Text("Volver") }
+        ReturnButton(onBack = onBack)
     }
 }

@@ -13,11 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pad.repitdoit.core.ui.common.ReturnButton
 
 // Muestra las opciones de configuración del perfil.
 @Composable
@@ -41,7 +41,7 @@ internal fun ProfileSettingsScreen(onBack: () -> Unit) {
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onBack) { Text("Volver") }
+                ReturnButton(onBack = onBack)
             }
             OutlinedCard(
                 modifier = Modifier.fillMaxWidth(),

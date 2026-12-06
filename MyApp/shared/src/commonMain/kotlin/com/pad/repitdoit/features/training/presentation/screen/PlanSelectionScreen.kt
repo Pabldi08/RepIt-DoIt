@@ -28,7 +28,7 @@ fun PlanSelectionScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            ReturnButton(onBack)
+            ReturnButton(onBack = onBack)
         }
 
         item {

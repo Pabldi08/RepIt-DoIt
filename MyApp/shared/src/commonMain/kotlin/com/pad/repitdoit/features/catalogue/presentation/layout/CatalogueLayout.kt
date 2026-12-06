@@ -10,7 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pad.repitdoit.core.ui.common.DefaultRepItButton
 import com.pad.repitdoit.core.ui.common.OnBackHandler
+import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.features.catalogue.presentation.CatalogueAction
 import com.pad.repitdoit.features.catalogue.presentation.CatalogueState
 import com.pad.repitdoit.features.catalogue.presentation.screen.ExerciseDetailScreen
@@ -130,7 +132,7 @@ fun CatalogueLayout(
                     } else {
                         Column(Modifier.padding(24.dp)) {
                             Text("Ejercicio no disponible")
-                            TextButton(onClick = onDetailBack) { Text("Volver") }
+                            ReturnButton (onBack = onDetailBack)
                         }
                     }
                 }
