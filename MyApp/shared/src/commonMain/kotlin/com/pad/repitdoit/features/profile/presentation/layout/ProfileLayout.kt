@@ -53,7 +53,7 @@ internal fun ProfileLayout(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = 40.dp),
+            .padding(top = 2.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
