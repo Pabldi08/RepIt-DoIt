@@ -41,7 +41,6 @@ fun GamificationScreenRoot(
     ProgressLayout(
         state = state,
         modifier = Modifier.padding(
-            top = 2.dp,
             bottom = 40.dp,
             start = 20.dp,
             end = 20.dp

@@ -9,17 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DefaultNavigationRailOverride
 import androidx.compose.material3.ExperimentalMaterial3ComponentOverrideApi
@@ -73,6 +67,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
 
+private val ScreenTopPadding = 24.dp
+
 // Organiza el contenido principal, la barra de navegación y las opciones para añadir ejercicios.
 @OptIn(ExperimentalMaterial3ComponentOverrideApi::class)
 @Composable
@@ -118,13 +114,8 @@ fun MainScaffold(
     }
 
     val isNavigationBar = navigationLayout == NavigationSuiteType.NavigationBar
-    val contentInsets = when {
-        showingWorkoutSession -> Modifier.padding(top = 22.dp)
-        isWide -> Modifier.statusBarsPadding().padding(top = 24.dp)
-        else -> Modifier.windowInsetsPadding(
-            WindowInsets.statusBars.only(WindowInsetsSides.Top).union(WindowInsets(top = 22.dp))
-        )
-    }
+    // La sesión gestiona sus propias zonas seguras según la postura de la ventana.
+    val contentInsets = if (showingWorkoutSession) Modifier else Modifier.statusBarsPadding()
 
     Box(
         Modifier.fillMaxSize().onGloballyPositioned {
@@ -155,7 +146,11 @@ fun MainScaffold(
                     )
                 }
             ) {
-                Box(Modifier.fillMaxSize().then(contentInsets)) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .then(contentInsets)
+                        .padding(top = ScreenTopPadding)
+                ) {
                     content()
                 }
             }

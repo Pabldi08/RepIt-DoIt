@@ -80,7 +80,7 @@ fun ProgressLayout(
                 if (destination == null) {
                     ProgressSupportingScreen(state, Modifier.fillMaxSize(), onNavigate)
                 } else {
-                    Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                         ReturnButton(onBack = onBack)
                         Text(destination, style = MaterialTheme.typography.headlineSmall)
                         when (destination) {

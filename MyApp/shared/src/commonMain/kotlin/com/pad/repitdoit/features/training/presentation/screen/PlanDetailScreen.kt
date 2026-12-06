@@ -32,7 +32,7 @@ fun PlanDetailScreen(
     val entries = plan.schedule.filter { it.weekday == weekday }.sortedBy { it.position }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(24.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { ReturnButton(onBack = onBack) }

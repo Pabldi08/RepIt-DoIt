@@ -57,7 +57,6 @@ fun HomeLayout(
     }
     val contentPadding = PaddingValues(
         start = 20.dp,
-        top = 2.dp,
         end = 20.dp,
         bottom = 20.dp
     )

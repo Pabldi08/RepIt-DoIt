@@ -130,7 +130,7 @@ fun CatalogueLayout(
                             onAddExercise = { onAddExercise(exercise.id) }
                         )
                     } else {
-                        Column(Modifier.padding(24.dp)) {
+                        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
                             Text("Ejercicio no disponible")
                             ReturnButton (onBack = onDetailBack)
                         }

@@ -41,7 +41,6 @@ internal fun TrainingOverviewScreen(
         contentPadding = PaddingValues(
             start = 20.dp,
             end = 20.dp,
-            top = 2.dp,
             bottom = 24.dp
         ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),

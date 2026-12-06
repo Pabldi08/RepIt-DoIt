@@ -34,7 +34,7 @@ fun TrainingWorkoutDetailScreen(
             modifier = Modifier
                 .widthIn(max = 960.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 32.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
