@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
+import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import com.pad.repitdoit.core.ui.common.Header
 import com.pad.repitdoit.core.ui.common.OnBackHandler
 import com.pad.repitdoit.core.ui.common.ReturnButton
@@ -27,7 +28,7 @@ fun ProgressLayout(
 ) {
     val adaptiveInfo = currentWindowAdaptiveInfo()
     val isExpanded = adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(
-        WIDTH_DP_EXPANDED_LOWER_BOUND
+        WIDTH_DP_MEDIUM_LOWER_BOUND
     )
     val directive = calculatePaneScaffoldDirective(adaptiveInfo).copy(
         maxHorizontalPartitions = if (isExpanded) 2 else 1,

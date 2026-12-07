@@ -96,8 +96,6 @@ private fun AppContent(
     MainScaffold(
         showScanOptions = supportsScanOptions(),
         currentDestination = backStackEntry?.destination,
-        showingWorkoutSession = activeWorkoutId != null &&
-            backStackEntry?.destination?.hasRoute<Route.Training>() == true,
         onNavigate = { route ->
             if (route != Route.Training || navController.currentDestination?.hasRoute<Route.Training>() != true) {
                 navController.navigate(route) { launchSingleTop = true }

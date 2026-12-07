@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.sqldelight.android.driver)
+            implementation(libs.ktor.client.cio)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -65,6 +66,8 @@ kotlin {
             implementation("org.jetbrains.compose.material3.adaptive:adaptive-navigation:1.2.0")
             implementation(libs.androidxNavigationCompose)
             implementation(libs.kotlinxSerializationJson)
+            implementation(libs.supabase.auth)
+            implementation(libs.supabase.postgrest)
             implementation(libs.sqldelight.runtime)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.koalaplot.core)
@@ -76,8 +79,12 @@ kotlin {
         jsMain.dependencies {
             implementation(libs.wrappers.browser)
         }
+        webMain.dependencies {
+            implementation(libs.ktor.client.js)
+        }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
+            implementation(libs.ktor.client.cio)
         }
     }
 }
