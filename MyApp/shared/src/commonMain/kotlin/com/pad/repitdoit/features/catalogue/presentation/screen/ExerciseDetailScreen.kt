@@ -8,10 +8,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.features.catalogue.domain.model.Exercise
 
 // Muestra la información de un ejercicio del catálogo.
@@ -23,10 +23,10 @@ fun ExerciseDetailScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(24.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { TextButton(onClick = onBack) { Text("Volver") } }
+        item { ReturnButton(onBack = onBack) }
         item { Text(exercise.name, style = MaterialTheme.typography.headlineMedium) }
         item { Text(exercise.description?.takeIf { it.isNotBlank() } ?: "Sin descripción disponible") }
         item {

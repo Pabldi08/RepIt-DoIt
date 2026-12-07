@@ -24,11 +24,11 @@ fun PlanSelectionScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(24.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            ReturnButton(onBack)
+            ReturnButton(onBack = onBack)
         }
 
         item {

@@ -6,23 +6,36 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DefaultNavigationRailOverride
+import androidx.compose.material3.ExperimentalMaterial3ComponentOverrideApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalNavigationRailOverride
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailOverride
+import androidx.compose.material3.NavigationRailOverrideScope
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.Posture
+import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScope
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,7 +67,10 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
 
+private val ScreenTopPadding = 24.dp
+
 // Organiza el contenido principal, la barra de navegación y las opciones para añadir ejercicios.
+@OptIn(ExperimentalMaterial3ComponentOverrideApi::class)
 @Composable
 fun MainScaffold(
     currentDestination: NavDestination?,
@@ -63,53 +79,80 @@ fun MainScaffold(
     onQrClick: () -> Unit,
     nfcPanelVisible: Boolean,
     onNfcPanelVisibilityChange: (Boolean) -> Unit,
+    showingWorkoutSession: Boolean,
     content: @Composable () -> Unit
 ) {
     var addMenuExpanded by remember { mutableStateOf(false) }
     var addButtonCenter by remember { mutableStateOf<Offset?>(null) }
     var scaffoldOrigin by remember { mutableStateOf(Offset.Zero) }
-    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+    // Adapta la navegación al tamaño, la orientación y la postura de la ventana.
+    val adaptiveInfo = currentWindowAdaptiveInfo()
+    val windowSize = LocalWindowInfo.current.containerSize
+    val isLandscape = windowSize.width > windowSize.height
+    val isTabletop = adaptiveInfo.windowPosture.isTabletop
+    val isSessionFlex = isTabletop && isLandscape
+    /*
+    val navigationInfo = if (isTabletop && !isLandscape) {
+        WindowAdaptiveInfo(adaptiveInfo.windowSizeClass, Posture())
+    } else {
+        adaptiveInfo
+    }
+    val useSessionRail = showingWorkoutSession && !isSessionFlex && isWide
+    val navigationLayout = if (useSessionRail) {
+        NavigationSuiteType.NavigationRail
+    } else {
+        NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(navigationInfo)
+    }
+    */
+    val isWide = adaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
     val navigationLayout = if (
-        windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
+        (isLandscape || isWide) && !isSessionFlex
     ) {
         NavigationSuiteType.NavigationRail
     } else {
         NavigationSuiteType.NavigationBar
     }
+
     val isNavigationBar = navigationLayout == NavigationSuiteType.NavigationBar
+    // La sesión gestiona sus propias zonas seguras según la postura de la ventana.
+    val contentInsets = if (showingWorkoutSession) Modifier else Modifier.statusBarsPadding()
 
     Box(
         Modifier.fillMaxSize().onGloballyPositioned {
             scaffoldOrigin = it.positionInRoot()
         }
     ) {
-        NavigationSuiteScaffold(
-            modifier = Modifier.fillMaxSize(),
-            layoutType = navigationLayout,
-            containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            navigationSuiteItems = {
-                AppNavigationItems(
-                    showScanOptions = showScanOptions,
-                    currentDestination = currentDestination,
-                    onNavigate = { route ->
-                        addMenuExpanded = false
-                        onNavigate(route)
-                    },
-                    addMenuExpanded = addMenuExpanded,
-                    onAddClick = {
-                        addMenuExpanded = !addMenuExpanded
-                    },
-                    onAddButtonPositioned = { addButtonCenter = it }
-                )
-            }
+        CompositionLocalProvider(
+            LocalNavigationRailOverride provides CenteredNavigationRailOverride
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 22.dp)
+            NavigationSuiteScaffold(
+                modifier = Modifier.fillMaxSize(),
+                layoutType = navigationLayout,
+                containerColor = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                navigationSuiteItems = {
+                    AppNavigationItems(
+                        showScanOptions = showScanOptions,
+                        currentDestination = currentDestination,
+                        onNavigate = { route ->
+                            addMenuExpanded = false
+                            onNavigate(route)
+                        },
+                        addMenuExpanded = addMenuExpanded,
+                        onAddClick = {
+                            addMenuExpanded = !addMenuExpanded
+                        },
+                        onAddButtonPositioned = { addButtonCenter = it }
+                    )
+                }
             ) {
-                content()
+                Box(
+                    Modifier.fillMaxSize()
+                        .then(contentInsets)
+                        .padding(top = ScreenTopPadding)
+                ) {
+                    content()
+                }
             }
         }
 
@@ -148,6 +191,33 @@ fun MainScaffold(
     }
 }
 
+@OptIn(ExperimentalMaterial3ComponentOverrideApi::class)
+private object CenteredNavigationRailOverride : NavigationRailOverride {
+    @Composable
+    override fun NavigationRailOverrideScope.NavigationRail() {
+        CompositionLocalProvider(LocalNavigationRailOverride provides DefaultNavigationRailOverride) {
+            NavigationRail(
+                modifier = modifier,
+                containerColor = containerColor,
+                contentColor = contentColor,
+                header = header,
+                windowInsets = windowInsets
+            ) {
+                Spacer(Modifier.weight(1f))
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(30.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    content()
+                }
+
+                Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
 fun NavigationSuiteScope.AppNavigationItems(
     currentDestination: NavDestination?,
     onNavigate: (Route) -> Unit,
@@ -174,11 +244,11 @@ fun NavigationSuiteScope.AppNavigationItems(
         icon = {
             Icon (
                 painter = painterResource(loadImage("iconDumbbell")),
-                contentDescription = "Training",
+                contentDescription = "Entrenar",
                 modifier = Modifier.size(24.dp)
             )
         },
-        label = { Text ("Training") }
+        label = { Text ("Entrenar") }
     )
     if (showScanOptions) {
         item(
@@ -218,11 +288,11 @@ fun NavigationSuiteScope.AppNavigationItems(
         icon = {
             Icon (
                 painter = painterResource(loadImage("iconAchievement")),
-                contentDescription = "Game",
+                contentDescription = "Progreso",
                 modifier = Modifier.size(24.dp)
             )
         },
-        label = { Text ("Game") }
+        label = { Text ("Progreso") }
     )
     item (
         selected = currentDestination?.hasRoute<Route.Profile>() == true,
@@ -230,11 +300,11 @@ fun NavigationSuiteScope.AppNavigationItems(
         icon = {
             Icon (
                 painter = painterResource(loadImage("iconProfile")),
-                contentDescription = "Profile",
+                contentDescription = "Perfil",
                 modifier = Modifier.size(24.dp)
             )
         },
-        label = { Text ("Profile") }
+        label = { Text ("Perfil") }
     )
 }
 

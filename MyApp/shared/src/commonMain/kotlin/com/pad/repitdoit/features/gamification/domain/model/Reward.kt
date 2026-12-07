@@ -10,7 +10,7 @@ data class Reward(
     val description: String?,
     val type: RewardType,
     val assetUrl: String?,
-    // Unix milliseconds; null means not owned.
+    // Guarda la fecha de obtención en milisegundos Unix, o null si el usuario aún no tiene la recompensa.
     val obtainedAt: Long?
 ) {
     val isOwned: Boolean get() = obtainedAt != null

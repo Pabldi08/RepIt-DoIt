@@ -6,6 +6,7 @@ data class UserCredentials(
     val displayName: String?,
     val password: String
 ) {
+    // Omite la contraseña al convertir las credenciales en texto.
     override fun toString(): String =
         "UserCredentials(username=$username, displayName=$displayName)"
 }

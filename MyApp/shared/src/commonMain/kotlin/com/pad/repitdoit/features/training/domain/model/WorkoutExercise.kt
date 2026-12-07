@@ -1,6 +1,6 @@
 package com.pad.repitdoit.features.training.domain.model
 
-// Representa un ejercicio de la rutina junto con sus series, repeticiones y peso.
+// Representa una entrada de la rutina. Su id identifica la entrada y exerciseId identifica el ejercicio del catálogo.
 data class WorkoutExercise (
     val id: String,
     val exerciseId: String,

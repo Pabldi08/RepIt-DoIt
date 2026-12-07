@@ -22,6 +22,7 @@ class SessionRepositoryImpl(
     private val dispatcher: CoroutineDispatcher
 ) : SessionRepository {
 
+    // El estado de sesión se mantiene en memoria y empieza vacío al crear el repositorio.
     private val _activeSession = MutableStateFlow<Session?>(null)
 
     override val activeSession: StateFlow<Session?> =
@@ -46,6 +47,7 @@ class SessionRepositoryImpl(
             hashPassword(userCredentials.password)
         }
 
+        // Guarda la cuenta y el hash de la contraseña en la misma transacción.
         db.transaction {
             db.userQueries.insertUser(
                 id = userId,
@@ -123,6 +125,7 @@ class SessionRepositoryImpl(
             expires_at = null
         )
 
+        // Publica la sesión activa después de guardarla en la base de datos.
         _activeSession.value = session
 
         session

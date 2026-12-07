@@ -38,6 +38,7 @@ import io.github.koalaplot.core.xygraph.rememberAxisContent
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import kotlinx.datetime.number
 import androidx.compose.foundation.layout.Spacer
+import com.pad.repitdoit.core.ui.common.DefaultRepItButton
 
 // Distribuye la información del perfil, el progreso semanal y el historial.
 @Composable
@@ -51,9 +52,7 @@ internal fun ProfileLayout(
 
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 40.dp),
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
@@ -62,7 +61,7 @@ internal fun ProfileLayout(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Header(modifier = Modifier.weight(1f).height(40.dp))
-            TextButton(onClick = onOpenSettings) { Text("Ajustes") }
+            DefaultRepItButton(text = "Ajustes", onClick = onOpenSettings)
         }
         LazyColumn(
             modifier = Modifier

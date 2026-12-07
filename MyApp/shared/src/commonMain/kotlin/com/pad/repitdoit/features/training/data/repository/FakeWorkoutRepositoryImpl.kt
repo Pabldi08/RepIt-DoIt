@@ -20,6 +20,7 @@ class FakeWorkoutRepositoryImpl(
         startedAt: Long,
         finishedAt: Long
     ) {
+        // Simula el registro guardando en memoria los XP de cada sesión una sola vez.
         getUserData().completedSessionXp.getOrPut(sessionId) { workout.completionXp }
     }
 

@@ -10,7 +10,7 @@ data class AchievementCondition(
     val workoutId: String?,
     val workoutType: String?,
     val periodDays: Long?,
-    // Null means unavailable or unsupported, never zero.
+    // Usa null si el progreso aún no está disponible o la condición no es compatible. Cero indica un progreso medido de 0.
     val progress: Long?
 ) {
     val isSatisfied: Boolean? get() {

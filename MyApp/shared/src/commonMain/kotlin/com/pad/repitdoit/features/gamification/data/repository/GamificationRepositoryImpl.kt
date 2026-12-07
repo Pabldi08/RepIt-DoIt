@@ -25,11 +25,12 @@ class GamificationRepositoryImpl(
         var totalXp = db.userQueries.selectUserById(userId).executeAsOneOrNull()?.total_xp
             ?: return@transaction
         val timestamp = Clock.System.now().toEpochMilliseconds()
+        // Concede la clave inicial que da acceso a los primeros logros.
         db.rewardQueries.selectRewardByCode("KEY_LEVEL_0").executeAsOneOrNull()?.let { key ->
             grantReward(userId, key.id, timestamp)
         }
 
-        // A key or an XP award can make another achievement eligible in the same transaction.
+        // Vuelve a evaluar los logros porque las recompensas y los XP recién concedidos pueden habilitar otros en la misma transacción.
         while (true) {
             val completed = readAchievements(userId, timestamp).filter {
                 it.status == AchievementStatus.AVAILABLE && it.conditionsSatisfied == true
@@ -47,6 +48,7 @@ class GamificationRepositoryImpl(
         }
     }
 
+    // Si el usuario ya tiene la recompensa, se conserva su fecha de obtención original.
     private fun grantReward(userId: String, rewardId: String, timestamp: Long) {
         db.userRewardQueries.grantUserReward(generateId(), userId, rewardId, timestamp)
     }
@@ -59,6 +61,7 @@ class GamificationRepositoryImpl(
     override suspend fun getAllowedAchievements(): List<Achievement> =
         getAchievements().filter { it.availableFrom != null && it.conditions.isNotEmpty() }
 
+    // Devuelve el catálogo de recompensas visibles con el estado de obtención de cada una. Las claves de acceso se usan internamente.
     override suspend fun getRewards(): List<Reward> = withContext(dispatcher) {
         val userId = currentUserId() ?: return@withContext emptyList()
         db.transactionWithResult { readRewards(userId).filter { it.type != RewardType.KEY } }
@@ -84,7 +87,7 @@ class GamificationRepositoryImpl(
         return db.achievementQueries.selectAchievementsForUser(userId).executeAsList().map { row ->
             val conditions = db.achievementConditionQueries
                 .selectConditionsByAchievement(row.id).executeAsList().map { condition ->
-                    // Access still requires the key; progress includes the entire history.
+                    // Calcula el progreso cuando el usuario tiene la recompensa requerida y cuenta también la actividad anterior a obtenerla.
                     val progress = row.available_from?.let {
                         readProgress(userId, condition, toTimestamp)
                     }

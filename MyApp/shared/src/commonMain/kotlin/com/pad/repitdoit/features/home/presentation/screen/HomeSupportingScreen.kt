@@ -18,14 +18,13 @@ import com.pad.repitdoit.features.home.presentation.components.DailyWorkoutCard
 @Composable
 fun HomeSupportingScreen(
     state: HomeUIState,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onWorkoutPreview: (String) -> Unit
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 20.dp, top = 40.dp, end = 20.dp, bottom = 20.dp
-        ),
+        modifier = modifier.fillMaxSize(),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (state.dailyWorkouts.isNotEmpty()) {

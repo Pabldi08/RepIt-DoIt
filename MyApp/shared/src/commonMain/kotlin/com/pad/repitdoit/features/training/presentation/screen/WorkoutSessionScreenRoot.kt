@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.OnBackHandler
+import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.features.training.domain.model.Workout
 import com.pad.repitdoit.features.training.presentation.state.WorkoutSessionState
 import com.pad.repitdoit.features.training.presentation.state.workoutClockMillis
@@ -85,7 +86,7 @@ internal fun WorkoutSessionScreenRoot(
                 if (result?.isFailure == true) {
                     Button(onClick = { session.loadAttempt++ }) { Text("Reintentar") }
                 }
-                TextButton(onClick = onExit) { Text("Volver") }
+                ReturnButton(onBack = onExit)
             }
         }
     }

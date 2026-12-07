@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_LOWER_BOUND
+import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import com.pad.repitdoit.features.home.presentation.state.HomeUIState
 import com.pad.repitdoit.features.home.presentation.components.DailyWorkoutCard
 import com.pad.repitdoit.features.home.presentation.screen.HomeMainScreen
@@ -54,7 +55,11 @@ fun HomeLayout(
     LaunchedEffect(paneExpansionState) {
         paneExpansionState.setFirstPaneProportion(0.6f)
     }
-    val contentPadding = PaddingValues(start = 20.dp, top = 40.dp, end = 20.dp, bottom = 20.dp)
+    val contentPadding = PaddingValues(
+        start = 20.dp,
+        end = 20.dp,
+        bottom = 20.dp
+    )
 
     SupportingPaneScaffold(
         modifier = Modifier.fillMaxSize(),
@@ -100,6 +105,7 @@ fun HomeLayout(
             AnimatedPane {
                 HomeSupportingScreen(
                     state = uiState,
+                    contentPadding = contentPadding,
                     onWorkoutPreview = onWorkoutPreview
                 )
             }
