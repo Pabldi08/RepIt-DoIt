@@ -44,6 +44,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
@@ -177,6 +178,10 @@ fun MainScaffold(
                 onQrClick = {
                     addMenuExpanded = false
                     onQrClick()
+                },
+                onManualClick = {
+                    addMenuExpanded = false
+                    onNavigate(Route.Catalogue())
                 }
             )
         }
@@ -272,11 +277,11 @@ fun NavigationSuiteScope.AppNavigationItems(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "+",
-                        fontSize = 32.sp,
-                        lineHeight = 32.sp,
-                        color = MaterialTheme.colorScheme.onPrimary
+                    Icon (
+                        painter = painterResource(loadImage("iconSearch")),
+                        contentDescription = "Training",
+                        modifier = Modifier.size(24.dp),
+                        tint = Color.Unspecified
                     )
                 }
             }
@@ -317,6 +322,7 @@ private fun AddExerciseMenu(
     isNavigationBar: Boolean,
     onNfcClick: () -> Unit,
     onQrClick: () -> Unit,
+    onManualClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -376,6 +382,12 @@ private fun AddExerciseMenu(
                         icon = loadImage("addQR"),
                         enabled = expanded,
                         onClick = onQrClick
+                    )
+                    AddMenuAction(
+                        text = "Manual",
+                        icon = loadImage("addManual"),
+                        enabled = expanded,
+                        onClick = onManualClick
                     )
                 }
             }
