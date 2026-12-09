@@ -107,7 +107,8 @@ private fun AppContent(
             navController.navigate(Route.QrCamera) {
                 launchSingleTop = true
             }
-        }
+        },
+        showingWorkoutSession = true
     ) {
         AppNavigation(
             navController = navController,
