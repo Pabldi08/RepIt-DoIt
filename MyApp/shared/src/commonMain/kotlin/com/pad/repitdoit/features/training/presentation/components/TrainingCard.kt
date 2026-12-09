@@ -23,8 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.pad.repitdoit.core.ui.common.hapticClick
 import com.pad.repitdoit.core.utility.loadImage
 import com.pad.repitdoit.features.training.domain.model.WorkoutExercise
 import org.jetbrains.compose.resources.DrawableResource
@@ -69,7 +71,7 @@ fun TrainingCard(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Button(
-                    onClick = onRemove,
+                    onClick = hapticClick(HapticFeedbackType.Reject, onRemove),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
@@ -120,7 +122,7 @@ fun TrainingCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
-                    onClick = onStart,
+                    onClick = hapticClick(HapticFeedbackType.Confirm, onStart),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Icon(

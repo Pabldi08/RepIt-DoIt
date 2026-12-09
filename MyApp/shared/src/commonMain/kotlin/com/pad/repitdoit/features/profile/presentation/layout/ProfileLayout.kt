@@ -18,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.AppWindowSize
 import com.pad.repitdoit.features.profile.presentation.components.ProfileOverviewCard
@@ -39,6 +40,7 @@ import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import kotlinx.datetime.number
 import androidx.compose.foundation.layout.Spacer
 import com.pad.repitdoit.core.ui.common.DefaultRepItButton
+import com.pad.repitdoit.core.ui.common.hapticClick
 
 // Distribuye la información del perfil, el progreso semanal y el historial.
 @Composable
@@ -117,7 +119,7 @@ internal fun ProfileLayout(
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.isLoggingOut,
-                    onClick = onLogout
+                    onClick = hapticClick(HapticFeedbackType.Reject, onLogout)
                 ) {
                     Text(
                         if (state.isLoggingOut)

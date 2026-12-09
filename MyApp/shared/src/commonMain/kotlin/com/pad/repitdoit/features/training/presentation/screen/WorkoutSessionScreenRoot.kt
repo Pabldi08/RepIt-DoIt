@@ -5,9 +5,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.OnBackHandler
 import com.pad.repitdoit.core.ui.common.ReturnButton
+import com.pad.repitdoit.core.ui.common.hapticClick
 import com.pad.repitdoit.features.training.domain.model.Workout
 import com.pad.repitdoit.features.training.presentation.state.WorkoutSessionState
 import com.pad.repitdoit.features.training.presentation.state.workoutClockMillis
@@ -35,9 +37,13 @@ internal fun WorkoutSessionScreenRoot(
             onDismissRequest = { confirmExit = false },
             title = { Text("¿Salir del entrenamiento?") },
             text = { Text("Volverás a la pestaña de entrenamiento y se cerrará el temporizador.") },
-            confirmButton = { TextButton(onClick = onExit) { Text("Salir") } },
+            confirmButton = {
+                TextButton(onClick = hapticClick(HapticFeedbackType.Reject, onExit)) { Text("Salir") }
+            },
             dismissButton = {
-                TextButton(onClick = { confirmExit = false }) { Text("Continuar") }
+                TextButton(onClick = hapticClick(HapticFeedbackType.Reject) {
+                    confirmExit = false
+                }) { Text("Continuar") }
             }
         )
     }
@@ -60,7 +66,9 @@ internal fun WorkoutSessionScreenRoot(
                     ) {
                         Text("No se pudo guardar el entrenamiento.")
                         Button(onClick = { session.completionAttempt++ }) { Text("Reintentar") }
-                        TextButton(onClick = { confirmExit = true }) { Text("Salir") }
+                        TextButton(onClick = hapticClick(HapticFeedbackType.Reject) {
+                            confirmExit = true
+                        }) { Text("Salir") }
                     }
                 }
             }

@@ -31,9 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.OnBackHandler
 import com.pad.repitdoit.core.ui.common.ReturnButton
+import com.pad.repitdoit.core.ui.common.hapticClick
 import com.pad.repitdoit.core.ui.common.textPopup
 import com.pad.repitdoit.features.training.presentation.action.TrainingAction
 import com.pad.repitdoit.features.training.presentation.components.TrainingDialog
@@ -80,6 +82,7 @@ fun TrainingLayout(
     onAddExercise: (workoutId: String) -> Unit
 ) {
     var activeDialog by remember { mutableStateOf<TrainingDialog?>(null) }
+    val cancelDialog = hapticClick(HapticFeedbackType.Reject) { activeDialog = null }
     // Centraliza la apertura de los diálogos de gestión y edición.
     val onShowDialog: (TrainingDialog) -> Unit = { dialog ->
         if (activeDialog == null) {
@@ -101,13 +104,13 @@ fun TrainingLayout(
                         Text("¿Quieres eliminar $subject? Dejará de aparecer en tus entrenamientos y planes semanales. Los ejercicios del catálogo se conservarán.")
                     },
                     confirmButton = {
-                        TextButton(onClick = {
+                        TextButton(onClick = hapticClick(HapticFeedbackType.Reject) {
                             onAction(TrainingAction.RemoveWorkout(dialog.workoutId))
                             activeDialog = null
                         }) { Text("Eliminar") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { activeDialog = null }) { Text("Cancelar") }
+                        TextButton(onClick = cancelDialog) { Text("Cancelar") }
                     }
                 )
             }
@@ -127,7 +130,7 @@ fun TrainingLayout(
                         )
                     },
                     confirmButton = {
-                        TextButton(onClick = {
+                        TextButton(onClick = hapticClick(HapticFeedbackType.Reject) {
                             onAction(
                                 TrainingAction.removeExerciseFromWorkout(
                                     dialog.workoutId,
@@ -138,7 +141,7 @@ fun TrainingLayout(
                         }) { Text("Quitar") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { activeDialog = null }) { Text("Cancelar") }
+                        TextButton(onClick = cancelDialog) { Text("Cancelar") }
                     }
                 )
             }
@@ -156,13 +159,13 @@ fun TrainingLayout(
                 title = { Text("Eliminar plan") },
                 text = { Text("Se eliminará el plan y su distribución semanal. Los entrenamientos se conservarán.") },
                 confirmButton = {
-                    TextButton(onClick = {
+                    TextButton(onClick = hapticClick(HapticFeedbackType.Reject) {
                         onAction(TrainingAction.DeletePlan(dialog.planId))
                         activeDialog = null
                     }) { Text("Eliminar") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { activeDialog = null }) { Text("Cancelar") }
+                    TextButton(onClick = cancelDialog) { Text("Cancelar") }
                 }
             )
             is TrainingDialog.AddWorkoutToPlan -> AlertDialog(
@@ -184,7 +187,7 @@ fun TrainingLayout(
                 },
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = { activeDialog = null }) { Text("Cancelar") }
+                    TextButton(onClick = cancelDialog) { Text("Cancelar") }
                 }
             )
             TrainingDialog.CreateWorkout -> textPopup(

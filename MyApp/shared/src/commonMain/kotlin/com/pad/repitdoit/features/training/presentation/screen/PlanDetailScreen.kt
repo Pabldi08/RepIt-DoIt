@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.pad.repitdoit.core.ui.common.hapticClick
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.core.utility.loadImage
@@ -89,7 +91,7 @@ fun PlanDetailScreen(
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Button(
-                                onClick = {
+                                onClick = hapticClick(HapticFeedbackType.Reject) {
                                     onAction(
                                         TrainingAction.RemoveWorkoutFromPlan(
                                             plan.id,

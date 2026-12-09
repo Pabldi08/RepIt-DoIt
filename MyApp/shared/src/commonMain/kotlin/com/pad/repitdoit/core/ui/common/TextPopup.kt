@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
 // Presenta un mensaje en una ventana emergente.
 @Composable
@@ -32,7 +33,7 @@ fun textPopup(
             )
         },
         dismissButton = {
-            TextButton(onClick = onCancelAction) {
+            TextButton(onClick = hapticClick(HapticFeedbackType.Reject, onCancelAction)) {
                 Text("Cancelar")
             }
         },

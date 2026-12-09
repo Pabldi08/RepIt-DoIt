@@ -8,8 +8,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.ReturnButton
+import com.pad.repitdoit.core.ui.common.hapticClick
 import com.pad.repitdoit.core.utility.loadImage
 import com.pad.repitdoit.features.training.domain.model.Workout
 import com.pad.repitdoit.features.training.presentation.components.TrainingDialog
@@ -78,7 +80,7 @@ fun TrainingWorkoutDetailScreen(
                             style = MaterialTheme.typography.titleMedium
                         )
                         Button(
-                            onClick = onStart,
+                            onClick = hapticClick(HapticFeedbackType.Confirm, onStart),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Icon(painterResource(loadImage("icon_play")),
@@ -145,7 +147,9 @@ fun TrainingWorkoutDetailScreen(
                                 )
                             }
                             Button (
-                                onClick = { onDeleteExercise(exercise.id) },
+                                onClick = hapticClick(HapticFeedbackType.Reject) {
+                                    onDeleteExercise(exercise.id)
+                                },
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
                                     contentColor = MaterialTheme.colorScheme.error

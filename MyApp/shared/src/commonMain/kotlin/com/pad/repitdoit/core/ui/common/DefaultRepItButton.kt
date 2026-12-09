@@ -7,6 +7,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -18,7 +19,7 @@ fun DefaultRepItButton(
 ) {
     OutlinedButton(
         modifier = modifier,
-        onClick = onClick,
+        onClick = hapticClick(HapticFeedbackType.ContextClick, onClick),
         border = BorderStroke(
             width = 2.dp,
             color = MaterialTheme.colorScheme.primary

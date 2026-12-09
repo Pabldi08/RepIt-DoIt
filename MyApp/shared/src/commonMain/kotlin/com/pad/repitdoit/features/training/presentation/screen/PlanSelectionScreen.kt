@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.pad.repitdoit.core.ui.common.hapticClick
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.core.ui.common.ReturnButton
 import com.pad.repitdoit.core.utility.loadImage
@@ -125,7 +127,9 @@ fun PlanSelectionScreen(
 //                        }
                         Button(
                             enabled = !state.isSavingPlan,
-                            onClick = { onShowDialog(TrainingDialog.DeletePlan(plan.id)) },
+                            onClick = hapticClick(HapticFeedbackType.Reject) {
+                                onShowDialog(TrainingDialog.DeletePlan(plan.id))
+                            },
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error
                             )

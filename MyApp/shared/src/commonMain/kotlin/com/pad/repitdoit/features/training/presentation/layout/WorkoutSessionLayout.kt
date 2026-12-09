@@ -30,6 +30,8 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.pad.repitdoit.core.ui.common.hapticClick
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -367,13 +369,17 @@ private fun SessionActions(
     onNext: () -> Unit
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SessionButton("×", "Salir", flex, onExit, modifier = if (flex) Modifier.weight(1f) else Modifier)
         SessionButton(
-            "‹", "Anterior", flex, onPrevious,
+            "×", "Salir", flex, hapticClick(HapticFeedbackType.Reject, onExit),
+            modifier = if (flex) Modifier.weight(1f) else Modifier
+        )
+        SessionButton(
+            "‹", "Anterior", flex, hapticClick(HapticFeedbackType.ContextClick, onPrevious),
             modifier = if (flex) Modifier.weight(1f) else Modifier, enabled = hasPrevious
         )
         SessionButton(
-            if (hasNext) "→" else "✓", if (hasNext) "Siguiente" else "Finalizar", flex, onNext,
+            if (hasNext) "→" else "✓", if (hasNext) "Siguiente" else "Finalizar", flex,
+            hapticClick(HapticFeedbackType.Confirm, onNext),
             modifier = Modifier.weight(if (flex) 1.1f else 1f), primary = true, alwaysShowLabel = true
         )
     }

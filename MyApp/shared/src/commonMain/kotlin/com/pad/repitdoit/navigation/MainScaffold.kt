@@ -47,11 +47,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -83,6 +85,7 @@ fun MainScaffold(
     showingWorkoutSession: Boolean,
     content: @Composable () -> Unit
 ) {
+    val haptics = LocalHapticFeedback.current
     var addMenuExpanded by remember { mutableStateOf(false) }
     var addButtonCenter by remember { mutableStateOf<Offset?>(null) }
     var scaffoldOrigin by remember { mutableStateOf(Offset.Zero) }
@@ -136,11 +139,13 @@ fun MainScaffold(
                         showScanOptions = showScanOptions,
                         currentDestination = currentDestination,
                         onNavigate = { route ->
+                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                             addMenuExpanded = false
                             onNavigate(route)
                         },
                         addMenuExpanded = addMenuExpanded,
                         onAddClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                             addMenuExpanded = !addMenuExpanded
                         },
                         onAddButtonPositioned = { addButtonCenter = it }

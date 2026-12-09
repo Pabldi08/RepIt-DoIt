@@ -10,6 +10,8 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import com.pad.repitdoit.core.ui.common.hapticClick
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -46,7 +48,7 @@ internal fun WorkoutSessionSummaryScreen(workout: Workout, durationSeconds: Int,
         val summary: @Composable () -> Unit = { SummaryCard(durationSeconds, workout.workoutExercises.size) }
         val continueButton: @Composable () -> Unit = {
             Button(
-                onClick = onContinue,
+                onClick = hapticClick(HapticFeedbackType.Confirm, onContinue),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shape = RoundedCornerShape(12.dp)
             ) { Text("Continuar") }
