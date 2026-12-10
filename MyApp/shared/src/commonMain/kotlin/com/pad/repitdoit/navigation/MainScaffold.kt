@@ -65,12 +65,11 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import com.pad.repitdoit.core.ui.common.NfcInfoPanel
 import com.pad.repitdoit.core.ui.common.OnBackHandler
+import com.pad.repitdoit.core.ui.common.platformTopPadding
 import com.pad.repitdoit.core.utility.loadImage
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
-
-private val ScreenTopPadding = 24.dp
 
 // Organiza el contenido principal, la barra de navegación y las opciones para añadir ejercicios.
 @OptIn(ExperimentalMaterial3ComponentOverrideApi::class)
@@ -155,7 +154,7 @@ fun MainScaffold(
                 Box(
                     Modifier.fillMaxSize()
                         .then(contentInsets)
-                        .padding(top = ScreenTopPadding)
+                        .padding(top = platformTopPadding)
                 ) {
                     content()
                 }
