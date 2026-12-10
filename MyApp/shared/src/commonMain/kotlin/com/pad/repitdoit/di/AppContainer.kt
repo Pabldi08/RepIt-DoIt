@@ -37,6 +37,7 @@ import com.pad.repitdoit.features.session.data.repositories.FakeSessionRepositor
 import com.pad.repitdoit.features.session.data.repositories.SessionRepositoryImpl
 import com.pad.repitdoit.features.session.domain.repository.SessionRepository
 import com.pad.repitdoit.features.session.domain.usecase.GetCurrentSessionUseCase
+import com.pad.repitdoit.features.session.domain.usecase.RestoreSessionUseCase
 import com.pad.repitdoit.features.session.domain.usecase.LoginUseCase
 import com.pad.repitdoit.features.session.domain.usecase.LogoutUseCase
 import com.pad.repitdoit.features.session.domain.usecase.VerifyUserUseCase
@@ -208,6 +209,7 @@ class DefaultAppContainer(
     override val loginUseCase = LoginUseCase(sessionRepository)
     override val logoutUseCase = LogoutUseCase(sessionRepository)
     override val getCurrentSessionUseCase = GetCurrentSessionUseCase(sessionRepository)
+    override val restoreSessionUseCase = RestoreSessionUseCase(sessionRepository)
     override val getMuscleNameByIdUseCase = GetMuscleNameByIdUseCase(dummyRepository)
     override val getExercisesByMuscleUseCase = GetExercisesByMuscleUseCase(dummyRepository)
 

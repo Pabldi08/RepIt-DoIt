@@ -82,6 +82,10 @@ kotlin {
         webMain.dependencies {
             implementation(libs.ktor.client.js)
         }
+        jvmTest.dependencies {
+            // Reuse Desktop's main dispatcher when tests exercise real ViewModels.
+            runtimeOnly(libs.kotlinx.coroutinesSwing)
+        }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
             implementation(libs.ktor.client.cio)

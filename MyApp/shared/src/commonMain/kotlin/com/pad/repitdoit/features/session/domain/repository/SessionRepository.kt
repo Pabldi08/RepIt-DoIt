@@ -10,6 +10,9 @@ interface SessionRepository {
     // Emite la sesión activa o null cuando no hay ningún usuario autenticado.
     val activeSession: StateFlow<Session?>
 
+    // Recupera una sesión previa. Propaga los fallos de almacenamiento.
+    suspend fun restoreSession()
+
     suspend fun createUser(
         userCredentials: RegistrationCredentials
     )

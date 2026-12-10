@@ -5,6 +5,7 @@ import com.pad.repitdoit.features.session.domain.usecase.VerifyUserUseCase
 import com.pad.repitdoit.features.session.domain.usecase.LoginUseCase
 import com.pad.repitdoit.features.session.domain.usecase.LogoutUseCase
 import com.pad.repitdoit.features.session.domain.usecase.GetCurrentSessionUseCase
+import com.pad.repitdoit.features.session.domain.usecase.RestoreSessionUseCase
 
 // Agrupa los casos de uso necesarios para gestionar la autenticación y la sesión.
 interface SessionUseCasesAC {
@@ -14,4 +15,5 @@ interface SessionUseCasesAC {
     val loginUseCase: LoginUseCase
     val logoutUseCase: LogoutUseCase
     val getCurrentSessionUseCase: GetCurrentSessionUseCase
+    val restoreSessionUseCase: RestoreSessionUseCase
 }

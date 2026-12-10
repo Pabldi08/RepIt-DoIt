@@ -102,7 +102,7 @@ class ProfileViewModel(
 
                 _uiState.update {
                     it.copy(
-                        error = "No se ha podido cerrar sesión"
+                        error = "No se ha podido cerrar sesión. Tu sesión sigue activa. Vuelve a intentarlo."
                     )
                 }
 

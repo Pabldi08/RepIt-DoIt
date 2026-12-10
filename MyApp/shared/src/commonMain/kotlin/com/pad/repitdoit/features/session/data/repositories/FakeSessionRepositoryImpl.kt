@@ -34,6 +34,9 @@ class FakeSessionRepositoryImpl : SessionRepository {
 
     override val activeSession: StateFlow<Session?> = _activeSession.asStateFlow()
 
+    // Las sesiones de Web viven en el repositorio del contenedor actual.
+    override suspend fun restoreSession() = Unit
+
     override suspend fun createUser(userCredentials: RegistrationCredentials) = mutex.withLock {
         val account = userCredentials.normalized()
         account.validationError()?.let { throw IllegalArgumentException(it) }

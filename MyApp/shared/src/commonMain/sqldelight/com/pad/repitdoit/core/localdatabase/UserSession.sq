@@ -1,6 +1,5 @@
 -- Authentication metadata only: no passwords or tokens.
--- Device identifier semantics/requiredness depend on the future authentication
--- provider. It is nullable until that policy is defined.
+-- device_id distinguishes the recoverable local session from other session metadata.
 -- Timestamps are Unix milliseconds.
 CREATE TABLE UserSession (
     id TEXT NOT NULL PRIMARY KEY,
@@ -31,3 +30,12 @@ WHERE id = :id AND user_id = :user_id;
 -- Removes local metadata only; this does not revoke a remote authentication token.
 deleteUserSession:
 DELETE FROM UserSession WHERE id = :id AND user_id = :user_id;
+
+selectRecoverableUserSessions:
+SELECT UserSession.id, UserSession.user_id, UserSession.expires_at, User.id AS existing_user_id
+FROM UserSession
+LEFT JOIN User ON User.id = UserSession.user_id
+WHERE UserSession.device_id = :device_id;
+
+deleteRecoverableUserSessions:
+DELETE FROM UserSession WHERE device_id = :device_id;

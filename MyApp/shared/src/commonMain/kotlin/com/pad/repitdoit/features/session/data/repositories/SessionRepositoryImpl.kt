@@ -15,8 +15,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
+
+private const val LOCAL_SESSION_DEVICE_ID = "repitdoit:local-installation"
 
 // Implementa el acceso a las operaciones de autenticación y sesión para la aplicación.
 class SessionRepositoryImpl(
@@ -24,11 +28,32 @@ class SessionRepositoryImpl(
     private val dispatcher: CoroutineDispatcher
 ) : SessionRepository {
 
-    // El estado de sesión se mantiene en memoria y empieza vacío al crear el repositorio.
+    private val sessionMutex = Mutex()
     private val _activeSession = MutableStateFlow<Session?>(null)
 
     override val activeSession: StateFlow<Session?> =
         _activeSession.asStateFlow()
+
+    override suspend fun restoreSession(): Unit = withContext(dispatcher) {
+        sessionMutex.withLock {
+            if (_activeSession.value != null) return@withLock
+
+            val queries = db.userSessionQueries
+            _activeSession.value = db.transactionWithResult {
+                val rows = queries.selectRecoverableUserSessions(LOCAL_SESSION_DEVICE_ID).executeAsList()
+                if (rows.isEmpty()) return@transactionWithResult null
+
+                val row = rows.singleOrNull()
+                if (row == null || row.existing_user_id == null || row.id.isBlank() ||
+                    row.user_id.isBlank() || row.expires_at != null
+                ) {
+                    queries.deleteRecoverableUserSessions(LOCAL_SESSION_DEVICE_ID)
+                    return@transactionWithResult null
+                }
+                Session(id = row.id, userId = row.user_id)
+            }
+        }
+    }
 
     override suspend fun createUser(
         userCredentials: RegistrationCredentials
@@ -129,43 +154,35 @@ class SessionRepositoryImpl(
         userCredentials: UserCredentials
     ): Session? = withContext(dispatcher) {
 
-        check(_activeSession.value == null) {
-            "Ya existe una sesión activa"
+        sessionMutex.withLock {
+            check(_activeSession.value == null) {
+                "Ya existe una sesión activa"
+            }
+
+            val userId = getVerifiedUserId(userCredentials) ?: return@withLock null
+            val session = Session(id = generateId(), userId = userId)
+            val queries = db.userSessionQueries
+
+            db.transaction {
+                queries.deleteRecoverableUserSessions(LOCAL_SESSION_DEVICE_ID)
+                queries.insertUserSession(
+                    id = session.id,
+                    user_id = session.userId,
+                    device_id = LOCAL_SESSION_DEVICE_ID,
+                    created_at = Clock.System.now().toEpochMilliseconds(),
+                    expires_at = null
+                )
+            }
+
+            _activeSession.value = session
+            session
         }
-
-        val userId = getVerifiedUserId(userCredentials)
-            ?: return@withContext null
-
-        val session = Session(
-            id = generateId(),
-            userId = userId
-        )
-
-        db.userSessionQueries.insertUserSession(
-            id = session.id,
-            user_id = session.userId,
-            device_id = null,
-            created_at = Clock.System.now().toEpochMilliseconds(),
-            expires_at = null
-        )
-
-        // Publica la sesión activa después de guardarla en la base de datos.
-        _activeSession.value = session
-
-        session
     }
 
-    override suspend fun logout(): Unit =
-        withContext(dispatcher) {
-
-            val session = _activeSession.value
-                ?: return@withContext
-
-            db.userSessionQueries.deleteUserSession(
-                id = session.id,
-                user_id = session.userId
-            )
-
+    override suspend fun logout(): Unit = withContext(dispatcher) {
+        sessionMutex.withLock {
+            db.userSessionQueries.deleteRecoverableUserSessions(LOCAL_SESSION_DEVICE_ID)
             _activeSession.value = null
         }
+    }
 }
