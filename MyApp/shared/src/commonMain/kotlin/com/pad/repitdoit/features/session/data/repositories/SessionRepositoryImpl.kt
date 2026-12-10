@@ -5,8 +5,10 @@ import com.pad.repitdoit.core.localdatabase.RepItDoItDatabase
 import com.pad.repitdoit.core.utility.generateId
 import com.pad.repitdoit.core.utility.hashPassword
 import com.pad.repitdoit.core.utility.matchesPassword
+import com.pad.repitdoit.features.session.domain.model.RegistrationCredentials
 import com.pad.repitdoit.features.session.domain.model.Session
 import com.pad.repitdoit.features.session.domain.model.UserCredentials
+import com.pad.repitdoit.features.session.domain.model.usernameKey
 import com.pad.repitdoit.features.session.domain.repository.SessionRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,31 +31,36 @@ class SessionRepositoryImpl(
         _activeSession.asStateFlow()
 
     override suspend fun createUser(
-        userCredentials: UserCredentials
+        userCredentials: RegistrationCredentials
     ): Unit = withContext(dispatcher) {
+        val account = userCredentials.normalized()
+        account.validationError()?.let { throw IllegalArgumentException(it) }
 
         val userId = generateId()
-        val username = userCredentials.username.trim()
-
-        val displayName = userCredentials.displayName
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: username
-
-        require(username.isNotBlank())
-        require(userCredentials.password.isNotBlank())
-
+        val key = usernameKey(account.username)
         val passwordHash = withContext(Dispatchers.Default) {
-            hashPassword(userCredentials.password)
+            hashPassword(account.password)
         }
 
         // Guarda la cuenta y el hash de la contraseña en la misma transacción.
         db.transaction {
-            db.userQueries.insertUser(
+            val users = db.userQueries
+            val legacyNames = users.selectLegacyUsernames().executeAsList()
+            require(users.selectUserByUsernameKey(key).executeAsOneOrNull() == null &&
+                legacyNames.none { usernameKey(it.username) == key }
+            ) { "El nombre público ya está en uso" }
+
+            require(users.selectUserByEmail(account.email).executeAsOneOrNull() == null &&
+                legacyNames.none { usernameKey(it.username) == usernameKey(account.email) }
+            ) { "El correo electrónico ya está en uso" }
+
+            users.insertUser(
                 id = userId,
-                username = username,
-                display_name = displayName,
-                last_synced_at = null
+                username = account.username,
+                display_name = account.username,
+                last_synced_at = null,
+                email = account.email,
+                username_key = key
             )
 
             db.userCredentialQueries.insertUserCredential(
@@ -70,17 +77,15 @@ class SessionRepositoryImpl(
 
         val credentials = db.transactionWithResult<Pair<String, String>?> {
 
-            val user = db.userQueries
-                .selectUserByUsername(userCredentials.username.trim())
-                .executeAsOneOrNull()
+            val userId = findUserId(userCredentials.identifier.trim())
                 ?: return@transactionWithResult null
 
             val passwordHash = db.userCredentialQueries
-                .selectPasswordHashByUserId(user.id)
+                .selectPasswordHashByUserId(userId)
                 .executeAsOneOrNull()
                 ?: return@transactionWithResult null
 
-            Pair(user.id, passwordHash)
+            Pair(userId, passwordHash)
         } ?: return null
 
         val (userId, passwordHash) = credentials
@@ -93,6 +98,25 @@ class SessionRepositoryImpl(
         }
 
         return if (isValid) userId else null
+    }
+
+    private fun findUserId(identifier: String): String? {
+        val users = db.userQueries
+
+        // Una coincidencia exacta conserva el acceso de los nombres antiguos en conflicto.
+        users.selectUserByUsername(identifier).executeAsOneOrNull()?.let { return it.id }
+
+        val key = usernameKey(identifier)
+        val registeredUser = if ('@' in identifier) {
+            users.selectUserByEmail(identifier.lowercase()).executeAsOneOrNull()
+        } else {
+            users.selectUserByUsernameKey(key).executeAsOneOrNull()
+        }
+        if (registeredUser != null) return registeredUser.id
+
+        // Si hay varios nombres antiguos equivalentes, se exige la escritura exacta.
+        return users.selectLegacyUsernames().executeAsList()
+            .singleOrNull { usernameKey(it.username) == key }?.id
     }
 
     override suspend fun verifyUser(

@@ -4,6 +4,8 @@ package com.pad.repitdoit.features.profile.data.repository
 import com.pad.repitdoit.core.localdatabase.RepItDoItDatabase
 import com.pad.repitdoit.features.profile.domain.model.User
 import com.pad.repitdoit.features.profile.domain.repository.ProfileRepository
+import com.pad.repitdoit.features.session.domain.model.isValidUsername
+import com.pad.repitdoit.features.session.domain.model.usernameKey
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -27,7 +29,8 @@ class ProfileRepositoryImpl(
 
             User(
                 username = row.username,
-                displayName = row.display_name
+                displayName = row.display_name,
+                email = row.email
             )
         }
 
@@ -38,12 +41,27 @@ class ProfileRepositoryImpl(
                 "No hay ninguna sesión activa"
             }
 
-            db.userQueries.updateUserProfile(
-                username = user.username,
-                display_name = user.displayName,
-                id = userId
-            )
+            db.transaction {
+                val users = db.userQueries
+                val current = users.selectUserById(userId).executeAsOne()
+                val username = user.username.trim()
+                val key = if (username == current.username) {
+                    current.username_key
+                } else {
+                    require(isValidUsername(username))
+                    usernameKey(username).also { key ->
+                        require(users.selectLegacyUsernames().executeAsList().none {
+                            it.id != userId && usernameKey(it.username) == key
+                        }) { "El nombre público ya está en uso" }
+                    }
+                }
 
-            Unit
+                users.updateUserProfile(
+                    username = username,
+                    username_key = key,
+                    display_name = user.displayName.trim(),
+                    id = userId
+                )
+            }
         }
 }

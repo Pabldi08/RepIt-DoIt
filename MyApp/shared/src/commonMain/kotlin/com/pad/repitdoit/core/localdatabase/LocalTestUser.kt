@@ -1,5 +1,7 @@
 package com.pad.repitdoit.core.localdatabase
 
-// Contiene los datos del usuario local de prueba.
-// Temporary local identity shared by the seed and Achievements until sign-in exists.
+// Credenciales compartidas por los datos de demostración locales y web.
 internal const val LOCAL_TEST_USER_ID = "test-user-001"
+internal const val LOCAL_TEST_USERNAME = "test"
+internal const val LOCAL_TEST_USER_EMAIL = "test@example.com"
+internal const val LOCAL_TEST_USER_PASSWORD = "test1234"

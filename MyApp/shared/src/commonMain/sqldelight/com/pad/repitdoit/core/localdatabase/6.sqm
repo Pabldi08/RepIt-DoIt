@@ -1,0 +1,37 @@
+-- Preserve every existing row and its references. Legacy names remain usable verbatim.
+-- New usernames use an application-normalized key for case-insensitive Unicode matching.
+ALTER TABLE User ADD COLUMN email TEXT;
+ALTER TABLE User ADD COLUMN username_key TEXT;
+
+CREATE UNIQUE INDEX User_email_nocase ON User (email COLLATE NOCASE);
+CREATE UNIQUE INDEX User_username_key ON User (username_key);
+CREATE INDEX User_username_nocase ON User (username COLLATE NOCASE);
+
+-- Existing usernames are grandfathered. New or changed usernames must be valid and unique.
+CREATE TRIGGER User_auth_insert
+BEFORE INSERT ON User
+BEGIN
+    SELECT RAISE(ABORT, 'Invalid or reserved account identifier')
+    WHERE new.email IS NULL OR length(trim(new.email)) = 0
+        OR new.username_key IS NULL OR instr(new.username, '@') > 0
+        OR EXISTS (SELECT 1 FROM User WHERE username = new.username COLLATE NOCASE)
+        OR EXISTS (SELECT 1 FROM User WHERE username = new.email COLLATE NOCASE);
+END;
+
+CREATE TRIGGER User_auth_username_update
+BEFORE UPDATE OF username, username_key ON User
+BEGIN
+    SELECT RAISE(ABORT, 'Invalid or reserved username')
+    WHERE (new.username IS NOT old.username OR new.username_key IS NOT old.username_key)
+        AND (new.username_key IS NULL OR instr(new.username, '@') > 0
+        OR EXISTS (SELECT 1 FROM User WHERE username = new.username COLLATE NOCASE AND id <> old.id));
+END;
+
+CREATE TRIGGER User_auth_email_update
+BEFORE UPDATE OF email ON User
+BEGIN
+    SELECT RAISE(ABORT, 'Invalid or reserved email')
+    WHERE new.email IS NOT old.email
+        AND (new.email IS NULL OR length(trim(new.email)) = 0
+        OR EXISTS (SELECT 1 FROM User WHERE username = new.email COLLATE NOCASE));
+END;

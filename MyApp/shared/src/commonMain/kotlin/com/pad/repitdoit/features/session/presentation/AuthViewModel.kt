@@ -3,6 +3,7 @@ package com.pad.repitdoit.features.session.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pad.repitdoit.features.session.domain.model.RegistrationCredentials
 import com.pad.repitdoit.features.session.domain.model.UserCredentials
 import com.pad.repitdoit.features.session.domain.usecase.CreateUserUseCase
 import com.pad.repitdoit.features.session.domain.usecase.LoginUseCase
@@ -36,12 +37,17 @@ class AuthViewModel(
                     )
                 }
 
-            is AuthAction.DisplayNameChanged ->
+            is AuthAction.EmailChanged ->
                 _uiState.update {
                     it.copy(
-                        displayName = action.displayName,
+                        email = action.email,
                         error = null
                     )
+                }
+
+            is AuthAction.IdentifierChanged ->
+                _uiState.update {
+                    it.copy(identifier = action.identifier, error = null)
                 }
 
             is AuthAction.PasswordChanged ->
@@ -75,11 +81,18 @@ class AuthViewModel(
     }
 
     private fun changeMode(mode: AuthMode) {
-        _uiState.update {
-            AuthUiState(
-                mode = mode,
-                username = it.username
-            )
+        _uiState.update { state ->
+            when (mode) {
+                AuthMode.LOGIN -> AuthUiState(identifier = state.username.ifBlank { state.email })
+                AuthMode.REGISTER -> {
+                    val identifier = state.identifier
+                    AuthUiState(
+                        mode = mode,
+                        username = identifier.takeUnless { '@' in it }.orEmpty(),
+                        email = identifier.takeIf { '@' in it }.orEmpty()
+                    )
+                }
+            }
         }
     }
 
@@ -87,7 +100,7 @@ class AuthViewModel(
 
         val state = _uiState.value
 
-        if (state.username.isBlank() ||
+        if (state.identifier.isBlank() ||
             state.password.isBlank()
         ) {
             showError("Completa todos los campos")
@@ -95,8 +108,7 @@ class AuthViewModel(
         }
 
         val credentials = UserCredentials(
-            username = state.username.trim(),
-            displayName = null,
+            identifier = state.identifier.trim(),
             password = state.password
         )
 
@@ -111,7 +123,7 @@ class AuthViewModel(
 
                 if (session == null) {
                     showError(
-                        "Usuario o contraseña incorrectos"
+                        "Identificador o contraseña incorrectos"
                     )
                 } else {
                     _uiState.value = AuthUiState()
@@ -136,32 +148,21 @@ class AuthViewModel(
 
         val state = _uiState.value
 
-        val error = when {
-            state.username.isBlank() ->
-                "Introduce un nombre de usuario"
+        val credentials = RegistrationCredentials(
+            email = state.email,
+            username = state.username,
+            password = state.password
+        ).normalized()
 
-            state.displayName.isBlank() ->
-                "Introduce un nombre visible"
-
-            state.password.length < 8 ->
-                "La contraseña debe tener al menos 8 caracteres"
-
-            state.password != state.repeatPassword ->
-                "Las contraseñas no coinciden"
-
+        val error = credentials.validationError() ?: when {
+            state.repeatPassword.isBlank() -> "Completa todos los campos"
+            state.password != state.repeatPassword -> "Las contraseñas no coinciden"
             else -> null
         }
-
         if (error != null) {
             showError(error)
             return
         }
-
-        val credentials = UserCredentials(
-            username = state.username.trim(),
-            displayName = state.displayName.trim(),
-            password = state.password
-        )
 
         _uiState.update {
             it.copy(isLoading = true, error = null)
@@ -176,7 +177,7 @@ class AuthViewModel(
 
                 accountCreated = true
 
-                val session = loginUseCase(credentials)
+                val session = loginUseCase(UserCredentials(credentials.username, credentials.password))
 
                 if (session != null) {
                     _uiState.value = AuthUiState()
@@ -192,8 +193,7 @@ class AuthViewModel(
                     registrationCompleted()
                 } else {
                     showError(
-                        "No se ha podido crear la cuenta. " +
-                                "Comprueba que el usuario no exista."
+                        (e as? IllegalArgumentException)?.message ?: "No se ha podido crear la cuenta"
                     )
                 }
 
@@ -209,7 +209,7 @@ class AuthViewModel(
         _uiState.update {
             AuthUiState(
                 mode = AuthMode.LOGIN,
-                username = it.username,
+                identifier = it.username.trim(),
                 error = "Cuenta creada. Inicia sesión."
             )
         }

@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pad.repitdoit.features.session.presentation.AuthAction
@@ -72,20 +73,21 @@ internal fun RegisterLayout(
                         )
 
                         AuthTextField(
-                            value = state.username,
-                            label = "Nombre de usuario",
+                            value = state.email,
+                            label = "Correo electrónico",
+                            keyboardType = KeyboardType.Email,
                             enabled = !state.isLoading,
                             onValueChange = {
-                                onAction(AuthAction.UsernameChanged(it))
+                                onAction(AuthAction.EmailChanged(it))
                             }
                         )
 
                         AuthTextField(
-                            value = state.displayName,
-                            label = "Nombre visible",
+                            value = state.username,
+                            label = "Nombre público de usuario",
                             enabled = !state.isLoading,
                             onValueChange = {
-                                onAction(AuthAction.DisplayNameChanged(it))
+                                onAction(AuthAction.UsernameChanged(it))
                             }
                         )
 
@@ -180,20 +182,21 @@ internal fun RegisterLayout(
                     )
 
                     AuthTextField(
-                        value = state.username,
-                        label = "Nombre de usuario",
+                        value = state.email,
+                        label = "Correo electrónico",
+                        keyboardType = KeyboardType.Email,
                         enabled = !state.isLoading,
                         onValueChange = {
-                            onAction(AuthAction.UsernameChanged(it))
+                            onAction(AuthAction.EmailChanged(it))
                         }
                     )
 
                     AuthTextField(
-                        value = state.displayName,
-                        label = "Nombre visible",
+                        value = state.username,
+                        label = "Nombre público de usuario",
                         enabled = !state.isLoading,
                         onValueChange = {
-                            onAction(AuthAction.DisplayNameChanged(it))
+                            onAction(AuthAction.UsernameChanged(it))
                         }
                     )
 

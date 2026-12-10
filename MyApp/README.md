@@ -21,6 +21,12 @@ Use the run configurations provided by the run widget in your IDE's toolbar. You
   - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
   - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
 
+### Cuenta de demostración
+
+En Android, Desktop y Web puedes iniciar sesión con el nombre público `test` o el correo `test@example.com` y la contraseña `test1234`.
+
+Android y Desktop usan SQLDelight. La migración 6 → 7 deja el correo vacío en las cuentas antiguas y conserva sus nombres públicos. Si varios nombres antiguos solo se distinguen por mayúsculas, cada cuenta admite su nombre exacto. Al inicializar los datos locales, se asigna un correo de demostración únicamente a la cuenta con ID `test-user-001`. Si un identificador de demostración ya pertenece a otra cuenta, se usa un identificador de demostración disponible. Web usa datos de demostración en memoria.
+
 ### Running tests
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:

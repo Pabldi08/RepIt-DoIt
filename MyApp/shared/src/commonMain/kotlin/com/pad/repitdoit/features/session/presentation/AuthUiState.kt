@@ -9,7 +9,8 @@ enum class AuthMode {
 data class AuthUiState(
     val mode: AuthMode = AuthMode.LOGIN,
     val username: String = "",
-    val displayName: String = "",
+    val email: String = "",
+    val identifier: String = "",
     val password: String = "",
     val repeatPassword: String = "",
     val isLoading: Boolean = false,

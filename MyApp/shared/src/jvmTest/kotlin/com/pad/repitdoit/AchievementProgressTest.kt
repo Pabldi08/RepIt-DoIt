@@ -106,7 +106,7 @@ class AchievementProgressTest {
             db.addSession("active", user, push, now - hour, bench, 100, status = "ACTIVE")
             db.addSession("unfinished-set", user, push, now - hour, bench, 100, setCompleted = false)
 
-            db.userQueries.insertUser("other", "Other", "Other user", null)
+            db.userQueries.insertUser("other", "Other", "Other user", null, "other@example.com", "other")
             db.workoutQueries.insertWorkout(
                 "other-workout", "other", "Other workout", null, null, null, now, now
             )
@@ -190,7 +190,7 @@ class AchievementProgressTest {
             val bench = "908d354a-8282-5726-9115-9f322536e428"
             val press = "05997e70-373b-5097-8be8-2037ea2b82f0"
             val time = Clock.System.now().toEpochMilliseconds() - 60_000
-            db.userQueries.insertUser(other, "Other", "Other user", null)
+            db.userQueries.insertUser(other, "Other", "Other user", null, "other@example.com", "other")
             db.workoutQueries.insertWorkout("other-push", other, "Pecho", null, null, null, time, time)
             db.rewardQueries.insertReward("badge", "BADGE", "Badge", "BADGE", null, null)
             for (owner in listOf(user, other)) {
@@ -312,7 +312,7 @@ class AchievementProgressTest {
             ).conditionsSatisfied)
             assertNull(achieved.copy(conditions = emptyList()).conditionsSatisfied)
 
-            db.userQueries.insertUser("other", "Other", "Other", null)
+            db.userQueries.insertUser("other", "Other", "Other", null, "other@example.com", "other")
             val other = GamificationRepositoryImpl(db, Dispatchers.Unconfined) { "other" }
             assertNull(other.getAchievements().single().unlockedAt)
             assertNull(other.getAchievements().single().availableFrom)
@@ -344,7 +344,7 @@ class AchievementProgressTest {
                 )
             }
             db.workoutQueries.archiveWorkout(now, now, "test-workout-001", user)
-            db.userQueries.insertUser("other", "Other", "Other", null)
+            db.userQueries.insertUser("other", "Other", "Other", null, "other@example.com", "other")
             db.workoutQueries.insertWorkout("other-routine", "other", "Other", null, null, null, 0, 0)
             driver.execute(null, "UPDATE User SET total_xp = 700 WHERE id = '$user'", 0)
             val updated = repository.getAchievements().associate { it.id to it.progress }
@@ -384,7 +384,7 @@ class AchievementProgressTest {
             db.addSession("active-third", user, "test-workout-001", old, third, 0, status = "ACTIVE")
             db.addSession("aborted-third", user, "test-workout-001", old, third, 0, status = "ABORTED")
             db.addSession("future-third", user, "test-workout-001", now + 86_400_000L, third, 0)
-            db.userQueries.insertUser("other", "Other", "Other", null)
+            db.userQueries.insertUser("other", "Other", "Other", null, "other@example.com", "other")
             db.workoutQueries.insertWorkout("other-routine", "other", "Other", null, null, null, old, old)
             db.addSession("other-third", "other", "other-routine", old, third, 0)
             val repository = GamificationRepositoryImpl(db, Dispatchers.Unconfined) { user }
@@ -397,6 +397,7 @@ class AchievementProgressTest {
         }
     }
     private fun removeVersionThreeSchema(driver: JdbcSqliteDriver) {
+        removeVersionSevenSchema(driver)
         driver.execute(null, "ALTER TABLE User DROP COLUMN total_xp", 0)
         driver.execute(null, "DROP TABLE WorkoutSessionType", 0)
         driver.execute(null, "DROP TABLE WorkoutTypeAssignment", 0)

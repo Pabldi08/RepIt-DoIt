@@ -7,8 +7,12 @@ sealed interface AuthAction {
         val username: String
     ) : AuthAction
 
-    data class DisplayNameChanged(
-        val displayName: String
+    data class EmailChanged(
+        val email: String
+    ) : AuthAction
+
+    data class IdentifierChanged(
+        val identifier: String
     ) : AuthAction
 
     data class PasswordChanged(

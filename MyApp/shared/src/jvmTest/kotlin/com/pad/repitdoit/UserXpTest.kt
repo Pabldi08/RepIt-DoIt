@@ -13,8 +13,8 @@ class UserXpTest {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             RepItDoItDatabase.Schema.create(driver)
             val db = RepItDoItDatabase(driver)
-            db.userQueries.insertUser("first", "first", "First", null)
-            db.userQueries.insertUser("second", "second", "Second", null)
+            db.userQueries.insertUser("first", "first", "First", null, "first@example.com", "first")
+            db.userQueries.insertUser("second", "second", "Second", null, "second@example.com", "second")
             driver.execute(null, "UPDATE User SET total_xp = 180 WHERE id = 'first'", 0)
             val repository = com.pad.repitdoit.features.gamification.data.repository.GamificationRepositoryImpl(
                 db, kotlinx.coroutines.Dispatchers.Unconfined, { "first" }
@@ -31,10 +31,10 @@ class UserXpTest {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             RepItDoItDatabase.Schema.create(driver)
             val db = RepItDoItDatabase(driver)
-            db.userQueries.insertUser("user", "username", "Name", null)
+            db.userQueries.insertUser("user", "username", "Name", null, "username@example.com", "username")
             assertEquals(0L, db.userQueries.selectUserById("user").executeAsOne().total_xp)
             driver.execute(null, "UPDATE User SET total_xp = 150 WHERE id = 'user'", 0)
-            db.userQueries.updateUserProfile("new-name", "New name", "user")
+            db.userQueries.updateUserProfile("new-name", "new-name", "New name", "user")
             assertEquals(150L, db.userQueries.selectUserById("user").executeAsOne().total_xp)
             assertFailsWith<java.sql.SQLException> {
                 driver.execute(null, "UPDATE User SET total_xp = -1 WHERE id = 'user'", 0)
@@ -47,7 +47,8 @@ class UserXpTest {
         JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
             RepItDoItDatabase.Schema.create(driver)
             val db = RepItDoItDatabase(driver)
-            db.userQueries.insertUser("user", "username", "Name", null)
+            db.userQueries.insertUser("user", "username", "Name", null, "username@example.com", "username")
+            removeVersionSevenSchema(driver)
             driver.execute(null, "ALTER TABLE User DROP COLUMN total_xp", 0)
             driver.execute(null, "ALTER TABLE Achievement DROP COLUMN xp_reward", 0)
             RepItDoItDatabase.Schema.migrate(driver, 4, RepItDoItDatabase.Schema.version)

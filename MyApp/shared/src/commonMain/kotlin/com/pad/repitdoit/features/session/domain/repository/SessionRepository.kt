@@ -1,5 +1,6 @@
 package com.pad.repitdoit.features.session.domain.repository
 
+import com.pad.repitdoit.features.session.domain.model.RegistrationCredentials
 import com.pad.repitdoit.features.session.domain.model.Session
 import com.pad.repitdoit.features.session.domain.model.UserCredentials
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +11,7 @@ interface SessionRepository {
     val activeSession: StateFlow<Session?>
 
     suspend fun createUser(
-        userCredentials: UserCredentials
+        userCredentials: RegistrationCredentials
     )
 
     suspend fun verifyUser(

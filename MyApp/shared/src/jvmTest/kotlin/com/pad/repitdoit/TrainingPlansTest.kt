@@ -50,7 +50,7 @@ class TrainingPlansTest {
                 container.selectTrainingPlanUseCase(second.id)
                 assertEquals(second.id, container.getUsersTrainingPlansUseCase().single { it.isActive }.id)
 
-                db.userQueries.insertUser("other-user", "other-user", "Otro usuario", null)
+                db.userQueries.insertUser("other-user", "other-user", "Otro usuario", null, "other-user@example.com", "other-user")
                 db.trainingPlanQueries.insertTrainingPlan("foreign-plan", "other-user", "Ajeno", 1L, 1L)
                 db.trainingPlanQueries.activateTrainingPlan(1L, "foreign-plan", "other-user")
                 assertFailsWith<IllegalArgumentException> { container.selectTrainingPlanUseCase("missing") }
@@ -153,7 +153,7 @@ class TrainingPlansTest {
             container.loginAsDemoUser()
             verifyPlanEditing(container, "test-workout-001")
 
-            db.userQueries.insertUser("other-user", "other-user", "Otro usuario", null)
+            db.userQueries.insertUser("other-user", "other-user", "Otro usuario", null, "other-user@example.com", "other-user")
             db.trainingPlanQueries.insertTrainingPlan("foreign-plan", "other-user", "Ajeno", 1L, 1L)
             driver.execute(null, "INSERT INTO Workout(id,user_id,name,created_at,updated_at) VALUES('foreign-workout','other-user','Ajena',1,1)", 0)
             assertFailsWith<IllegalArgumentException> {
@@ -194,7 +194,7 @@ class TrainingPlansTest {
             db.trainingPlanQueries.insertTrainingPlan(
                 "empty-plan", LOCAL_TEST_USER_ID, "Plan vacío", 2000L, 2000L
             )
-            db.userQueries.insertUser("other-user", "other-user", "Otro usuario", null)
+            db.userQueries.insertUser("other-user", "other-user", "Otro usuario", null, "other-user@example.com", "other-user")
             db.trainingPlanQueries.insertTrainingPlan(
                 "other-plan", "other-user", "Plan ajeno", 3000L, 3000L
             )

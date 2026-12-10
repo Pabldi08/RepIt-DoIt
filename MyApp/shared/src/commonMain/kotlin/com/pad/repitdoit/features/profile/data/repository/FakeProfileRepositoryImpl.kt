@@ -11,7 +11,8 @@ class FakeProfileRepositoryImpl(
 
     private var currentUser = User(
         username = "TestUser",
-        displayName = "Test"
+        displayName = "Test",
+        email = "testuser@example.com"
     )
 
     override suspend fun getProfile(): User {
@@ -23,7 +24,7 @@ class FakeProfileRepositoryImpl(
         if (sessionRepository != null) {
             sessionRepository.updateCurrentProfile(user)
         } else {
-            currentUser = user
+            currentUser = user.copy(email = currentUser.email)
         }
     }
 }

@@ -72,11 +72,11 @@ internal fun LoginLayout(
                         )
 
                         AuthTextField(
-                            value = state.username,
-                            label = "Nombre de usuario",
+                            value = state.identifier,
+                            label = "Correo electrónico o nombre público",
                             enabled = !state.isLoading,
                             onValueChange = {
-                                onAction(AuthAction.UsernameChanged(it))
+                                onAction(AuthAction.IdentifierChanged(it))
                             }
                         )
 
@@ -166,11 +166,11 @@ internal fun LoginLayout(
                     )
 
                     AuthTextField(
-                        value = state.username,
-                        label = "Nombre de usuario",
+                        value = state.identifier,
+                        label = "Correo electrónico o nombre público",
                         enabled = !state.isLoading,
                         onValueChange = {
-                            onAction(AuthAction.UsernameChanged(it))
+                            onAction(AuthAction.IdentifierChanged(it))
                         }
                     )
 

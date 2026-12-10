@@ -4,6 +4,7 @@ package com.pad.repitdoit.core.localdatabase
 import com.pad.repitdoit.core.utility.generateId
 import com.pad.repitdoit.core.utility.hashPassword
 import com.pad.repitdoit.core.utility.matchesPassword
+import com.pad.repitdoit.features.session.domain.model.usernameKey
 import kotlin.time.Clock
 // Agrupa las operaciones auxiliares para probar la base de datos.
 class testDb(
@@ -16,8 +17,7 @@ class testDb(
 
     fun seed() {
 
-        seedUser()
-        seedTestCredentials()
+        seedTestAccount()
 
         val planId = "test-plan-001"
 
@@ -125,85 +125,42 @@ class testDb(
 
     // USUARIO Y CREDENCIALES
 
-    private fun seedUser() {
+    private fun seedTestAccount() = database.transaction {
+        val users = database.userQueries
+        val credentials = database.userCredentialQueries
+        val user = users.selectUserById(userId).executeAsOneOrNull()
 
-        val user = database.userQueries
-            .selectUserById(userId)
-            .executeAsOneOrNull()
+        if (user == null || user.email == null) {
+            val existingNames = users.selectAllUsers().executeAsList()
+                .mapTo(mutableSetOf()) { usernameKey(it.username) }
 
-        if (user != null) return
+            val email = generateSequence(0) { it + 1 }
+                .map { if (it == 0) LOCAL_TEST_USER_EMAIL else "test+demo$it@example.com" }
+                .first { usernameKey(it) !in existingNames && users.selectUserByEmail(it).executeAsOneOrNull() == null }
 
-        val existingUser = database.userQueries
-            .selectUserByUsername("test")
-            .executeAsOneOrNull()
-
-        check(existingUser == null) {
-            "El nombre test pertenece a otro usuario"
-        }
-
-        database.userQueries.insertUserWithXp(
-            id = userId,
-            username = "test",
-            display_name = "Test",
-            last_synced_at = null,
-            total_xp = 1050L
-        )
-    }
-
-    private fun seedTestCredentials() {
-
-        val user = database.userQueries
-            .selectUserById(userId)
-            .executeAsOne()
-
-        val existingUser = database.userQueries
-            .selectUserByUsername("test")
-            .executeAsOneOrNull()
-
-        check(
-            existingUser == null ||
-                    existingUser.id == user.id
-        ) {
-            "El nombre test pertenece a otro usuario"
-        }
-
-        val existingHash = database.userCredentialQueries
-            .selectPasswordHashByUserId(userId)
-            .executeAsOneOrNull()
-
-        val passwordHash = existingHash
-            ?.takeIf { matchesPassword("test1234", it) }
-            ?: hashPassword("test1234")
-
-        database.transaction {
-
-            if (
-                user.username != "test" ||
-                user.display_name != "Test"
-            ) {
-                database.userQueries.updateUserProfile(
-                    username = "test",
-                    display_name = "Test",
-                    id = userId
+            if (user == null) {
+                val username = generateSequence(0) { it + 1 }
+                    .map { if (it == 0) LOCAL_TEST_USERNAME else "test-demo-$it" }
+                    .first { usernameKey(it) !in existingNames }
+                users.insertUserWithXp(
+                    id = userId,
+                    username = username,
+                    display_name = username,
+                    last_synced_at = null,
+                    total_xp = 1050L,
+                    email = email,
+                    username_key = usernameKey(username)
                 )
+            } else {
+                users.updateUserEmail(email = email, id = userId)
             }
+        }
 
-            if (existingHash == null) {
-
-                database.userCredentialQueries
-                    .insertUserCredential(
-                        user_id = userId,
-                        password_hash = passwordHash
-                    )
-
-            } else if (existingHash != passwordHash) {
-
-                database.userCredentialQueries
-                    .updateUserCredential(
-                        user_id = userId,
-                        password_hash = passwordHash
-                    )
-            }
+        val existingHash = credentials.selectPasswordHashByUserId(userId).executeAsOneOrNull()
+        if (existingHash == null) {
+            credentials.insertUserCredential(userId, hashPassword(LOCAL_TEST_USER_PASSWORD))
+        } else if (!matchesPassword(LOCAL_TEST_USER_PASSWORD, existingHash)) {
+            credentials.updateUserCredential(password_hash = hashPassword(LOCAL_TEST_USER_PASSWORD), user_id = userId)
         }
     }
 
